@@ -6,7 +6,9 @@ import (
 	"strings"
 	"bufio"
 	"os"
+	"time"
 	"github.com/ObsMob/pokedex/internal/poke_api"
+	"github.com/ObsMob/pokedex/internal/poke_cache"
 )
 
 func cleanInput(input string) []string {
@@ -32,8 +34,9 @@ func main() {
 	startURL := poke_api.BaseURL + poke_api.LocationListURL
 	cfg := config {
 		nextURL: &startURL,
+		cache: poke_cache.NewCache(5 * time.Second),
 	}
-
+	
 	for {
 		fmt.Print("Pokedex > ")
 		

@@ -42,6 +42,6 @@ func TestCleanInput(t *testing.T) {
 	}
 }
 
-func TestCommandMap(t *testing.T) {}
-func TestCommandMapB(t *testing.T) {}
+// func TestCommandMap(t *testing.T) {}
+// func TestCommandMapB(t *testing.T) {}
 

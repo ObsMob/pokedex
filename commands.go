@@ -4,28 +4,46 @@ import (
 	"fmt"
 	"os"
 	"github.com/ObsMob/pokedex/internal/poke_api"
+	"sort"
 )
 
 func commandExit(cfg *config) error {
+	fmt.Println()
 	fmt.Println("Closing the Pokedex... Goodbye!")
+	fmt.Println()
 	os.Exit(0)
 	return nil
 }
 func commandHelp(cfg *config) error {
+	fmt.Println()
 	fmt.Println("Welcome to the Pokedex!")
-	fmt.Println("Usage:\n")
+	fmt.Println("Usage:")
+	fmt.Println()
 
-	for _, command := range getCommands() {
+	commands := getCommands()
+	var commandKeys []string
+
+	for key := range commands {
+		commandKeys = append(commandKeys, key)
+	}
+	sort.Strings(commandKeys)
+	
+	for _, key := range commandKeys {
+		command := commands[key]
 		fmt.Printf("%s: %s\n", command.name, command.description)
 	}
+
+	fmt.Println()
 	return nil
 }
 func commandMapf(cfg *config) error {
+	fmt.Println()
+	
 	if cfg.nextURL == nil {
 		return fmt.Errorf("you're on the last page")
 	}
 
-	locationList, err := poke_api.GetLocationAreas(cfg.nextURL)
+	locationList, err := poke_api.GetLocationAreas(cfg.nextURL, cfg.cache)
 	if err != nil {
 		return err
 	}
@@ -35,14 +53,18 @@ func commandMapf(cfg *config) error {
 	for _, result := range locationList.Results {
         fmt.Println(result.Name)
     }
+
+	fmt.Println()
     return nil
 }
 func commandMapb(cfg *config) error {
+	fmt.Println()
+
 	if cfg.previousURL == nil {
 		return fmt.Errorf("you're on the first page")
 	}
 
-	locationList, err := poke_api.GetLocationAreas(cfg.previousURL)
+	locationList, err := poke_api.GetLocationAreas(cfg.previousURL, cfg.cache)
 	if err != nil {
 		return err
 	}
@@ -52,6 +74,7 @@ func commandMapb(cfg *config) error {
 	for _, result := range locationList.Results {
         fmt.Println(result.Name)
     }
+	fmt.Println()
     return nil
 }
 func getCommands() map[string]cliCommand {
