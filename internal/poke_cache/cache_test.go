@@ -3,6 +3,7 @@ package poke_cache
 import (
 	"testing"
 	"time"
+	"fmt"
 )
 
 

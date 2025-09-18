@@ -10,11 +10,10 @@ import (
 
 func GetLocationAreas(pageURL *string, c *poke_cache.Cache) (locationAreasList, error) {
 	var url string
-	if pageURL != nil {
-		url = *pageURL
-	} else {
-		return locationAreasList{}, fmt.Errorf("passed URL invalid: %v", *pageURL)
+	if pageURL == nil {
+		return locationAreasList{}, fmt.Errorf("passed URL invalid: %v", pageURL)
 	}
+	url = *pageURL
 	
 	var data locationAreasList
 	if bytes, ok := c.Get(url); ok {

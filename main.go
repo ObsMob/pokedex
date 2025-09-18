@@ -34,10 +34,11 @@ func main() {
 	startURL := poke_api.BaseURL + poke_api.LocationListURL
 	cfg := config {
 		nextURL: &startURL,
-		cache: poke_cache.NewCache(5 * time.Second),
+		cache: poke_cache.NewCache(10 * time.Second),
 	}
 	
 	for {
+		fmt.Println()
 		fmt.Print("Pokedex > ")
 		
 		if !scanner.Scan() {
