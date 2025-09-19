@@ -19,7 +19,7 @@ func cleanInput(input string) []string {
 	
 	for _, r := range input {
 		if unicode.IsLetter(r) ||
-			unicode.IsDigit(r) ||
+		    unicode.IsDigit(r) ||
 			unicode.IsSpace(r) ||
 			r == '-' {
 			cleaned_runes = append(cleaned_runes, r)
@@ -49,11 +49,28 @@ func parseLocationInput(locationList []poke_api.LocationResult, input string) (s
 
     return "", fmt.Errorf("Invalid location: %s", input)
 }
+func missRateCalc(baseXP int) float64 {
+	// Arbitrary parameters found from regression on desmos.com
+	// .10 @ 35xp, .65 @ 339xp, .9 @ 635xp
+	x := float64(baseXP)
+	a := -0.00000160769
+	b := 0.00241049
+	c := 0.0176024
+	return a*x*x+b*x+c
+}
+func addPokemon(cfg *config.Config, p poke_api.PokemonInfo) error {
+	cfg.Pokedex[p.Name] = config.Pokemon{Name: p.Name}
+	return nil
+}
+func newConfig() config.Config {
+	return config.Config {
+		Cache: poke_cache.NewCache(10 * time.Second),
+		Pokedex: make(map[string]config.Pokemon),
+	}
+}
 func main() {
 	scanner := bufio.NewScanner(os.Stdin)
-	cfg := config.Config {
-		Cache: poke_cache.NewCache(10 * time.Second),
-	}
+	cfg := newConfig()
 	fmt.Println()
 	
 	for {

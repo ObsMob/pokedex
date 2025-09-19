@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"sort"
+	"math/rand"
 
 	"github.com/ObsMob/pokedex/internal/poke_api"
 	"github.com/ObsMob/pokedex/internal/config"	
@@ -122,5 +123,39 @@ func commandExplore(cfg *config.Config, args ...string) error {
 	return nil
 }
 func commandCatch(cfg *config.Config, args ...string) error {
-	return nil
+	cfg.LastCommand = "catch"
+
+	var pokemon string
+	for _, arg := range args {
+		pokemon = pokemon + arg
+	}
+	if len(args) > 1 {
+		return fmt.Errorf("Invalid Pokemon: %s", pokemon)
+	}
+
+	p, err := poke_api.GetPokemonInfo(pokemon, cfg)
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("Throwing a Pokeball at %s...\n", p.Name)
+	fmt.Println("----------------------------------------")
+	miss := missRateCalc(p.BaseExperience)
+
+	if rand.Float64() > miss {
+		fmt.Printf("%s was caught!\n", p.Name)
+		fmt.Println()
+		
+		err := addPokemon(cfg, p)
+		if err != nil {
+			return err
+		}
+		return nil
+
+	} else {
+		fmt.Printf("%s has escaped!", p.Name)
+		fmt.Println()
+
+		return nil
+	}
 }

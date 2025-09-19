@@ -29,7 +29,7 @@ type locationInfo struct {
 		} 				  	`json:"pokemon"`
 	} 					  	`json:"pokemon_encounters"`
 }
-type pokemonInfo struct {
+type PokemonInfo struct {
 	Abilities 		[]struct {
 		Ability 	struct {
 			Name 	string 	`json:"name"`

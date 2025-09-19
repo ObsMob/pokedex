@@ -1,11 +1,18 @@
 package config
 
-import "github.com/ObsMob/pokedex/internal/poke_cache"
+import (
+	"github.com/ObsMob/pokedex/internal/poke_cache"
+)
 
+type Pokemon struct {
+	Name			string
+
+}
 type Config struct {
-	NextURL			*string
+	Cache			*poke_cache.Cache
 	CurrentURL  	*string
+	NextURL			*string
 	PreviousURL		*string
 	LastCommand 	string
-	Cache			*poke_cache.Cache
+	Pokedex			map[string]Pokemon
 }

@@ -41,7 +41,6 @@ func GetLocationAreas(pageURL *string, cfg *config.Config) (locationAreasList, e
 	var url string
 
 	if pageURL == nil {
-		// return locationAreasList{}, fmt.Errorf("passed URL invalid: %v", pageURL)
 		startURL := baseURL + locationListURL
 		cfg.CurrentURL = &startURL
 		url = startURL
@@ -74,4 +73,37 @@ func GetLocationAreas(pageURL *string, cfg *config.Config) (locationAreasList, e
 
 	cfg.Cache.Add(url, bytes)
     return data, nil
+}
+func GetPokemonInfo(pokeName string, cfg *config.Config) (PokemonInfo, error) {
+	pageURL := baseURL + pokemonURL + pokeName
+	var data PokemonInfo
+
+	if bytes, ok := cfg.Cache.Get(pageURL); ok {
+		if err := json.Unmarshal(bytes, &data); err != nil {
+			return PokemonInfo{}, fmt.Errorf("Cache Decode failed: %w", err)
+		}
+		return data, nil
+	}
+
+	res, err := http.Get(pageURL)
+	if err != nil {
+		return PokemonInfo{}, fmt.Errorf("GET failed: %w", err)
+	}
+	defer res.Body.Close()
+
+	if res.StatusCode == http.StatusNotFound {
+		return PokemonInfo{}, fmt.Errorf("Invalid Pokemon name: %s", pokeName)
+	}
+
+	bytes, err := io.ReadAll(res.Body)
+	if err != nil {
+		return PokemonInfo{}, fmt.Errorf("Read failed: %w", err)
+	}
+
+	if err := json.Unmarshal(bytes, &data); err != nil {
+		return PokemonInfo{}, fmt.Errorf("Decode failed: %w", err)
+	}
+
+	cfg.Cache.Add(pageURL, bytes)
+	return data, nil
 }
