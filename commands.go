@@ -3,18 +3,20 @@ package main
 import (
 	"fmt"
 	"os"
-	"github.com/ObsMob/pokedex/internal/poke_api"
 	"sort"
+
+	"github.com/ObsMob/pokedex/internal/poke_api"
+	"github.com/ObsMob/pokedex/internal/config"	
 )
 
-func commandExit(cfg *config, args ...string) error {
+func commandExit(cfg *config.Config, args ...string) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	fmt.Println()
 	os.Exit(0)
 	return nil
 }
-func commandHelp(cfg *config, args ...string) error {
-	cfg.lastCommand = "help"
+func commandHelp(cfg *config.Config, args ...string) error {
+	cfg.LastCommand = "help"
 
 	fmt.Println("Welcome to the Pokedex!")
 	fmt.Println("Usage:")
@@ -34,68 +36,64 @@ func commandHelp(cfg *config, args ...string) error {
 	}
 	return nil
 }
-func commandMapf(cfg *config, args ...string) error {
+func commandMapf(cfg *config.Config, args ...string) error {
 	var pageURL *string
 
-	if cfg.lastCommand == "map" || cfg.lastCommand == "mapb" {
-		if cfg.nextURL == nil {
+	if cfg.LastCommand == "map" || cfg.LastCommand == "mapb" {
+		if cfg.NextURL == nil {
 			return fmt.Errorf("you're on the last page")
 		}
-		pageURL = cfg.nextURL
-		cfg.currentURL = cfg.nextURL
+		pageURL = cfg.NextURL
+		cfg.CurrentURL = cfg.NextURL
 	} else {
-		pageURL = cfg.currentURL
+		pageURL = cfg.CurrentURL
 	}
 
-	locationList, err := poke_api.GetLocationAreas(pageURL, cfg.cache)
+	locationList, err := poke_api.GetLocationAreas(pageURL, cfg)
 	if err != nil {
 		return err
 	}
 
-	cfg.nextURL = locationList.Next
-	cfg.previousURL = locationList.Previous
-	cfg.lastCommand = "map"
+	cfg.NextURL = locationList.Next
+	cfg.PreviousURL = locationList.Previous
+	cfg.LastCommand = "map"
 
 	for i, result := range locationList.Results {
         fmt.Printf("%d. %s\n", i+1, result.Name)
     }
     return nil
 }
-func commandMapb(cfg *config, args ...string) error {
+func commandMapb(cfg *config.Config, args ...string) error {
 	var pageURL *string
 
-	if cfg.lastCommand == "map" || cfg.lastCommand == "mapb" {
-		if cfg.previousURL == nil {
+	if cfg.LastCommand == "map" || cfg.LastCommand == "mapb" {
+		if cfg.PreviousURL == nil {
 			return fmt.Errorf("you're on the first page")
 		}
-		pageURL = cfg.previousURL
-		cfg.currentURL = cfg.previousURL
+		pageURL = cfg.PreviousURL
+		cfg.CurrentURL = cfg.PreviousURL
 	} else {
-		pageURL = cfg.currentURL
+		pageURL = cfg.CurrentURL
 	}
 
-	locationList, err := poke_api.GetLocationAreas(pageURL, cfg.cache)
+	locationList, err := poke_api.GetLocationAreas(pageURL, cfg)
 	if err != nil {
 		return err
 	}
 
-	cfg.nextURL = locationList.Next
-	cfg.previousURL = locationList.Previous
-	cfg.lastCommand = "mapb"
+	cfg.NextURL = locationList.Next
+	cfg.PreviousURL = locationList.Previous
+	cfg.LastCommand = "mapb"
 
 	for i, result := range locationList.Results {
         fmt.Printf("%d. %s\n", i+1, result.Name)
     }
     return nil
 }
-func commandExplore(cfg *config, args ...string) error {
-	cfg.lastCommand = "explore"
+func commandExplore(cfg *config.Config, args ...string) error {
+	cfg.LastCommand = "explore"
 
-	if cfg.currentURL == nil {
-		cfg.currentURL = cfg.nextURL
-	}
-
-	locationList, err := poke_api.GetLocationAreas(cfg.currentURL, cfg.cache)
+	locationList, err := poke_api.GetLocationAreas(cfg.CurrentURL, cfg)
 	if err != nil {
 		return err
 	}
@@ -105,12 +103,12 @@ func commandExplore(cfg *config, args ...string) error {
 		area = area + arg
 	}
 
-	url, err := parseLocationInput(locationList, area)
+	url, err := parseLocationInput(locationList.Results, area)
 	if err != nil {
 		return err
 	}
 
-	locationInfo, err := poke_api.GetLocationInfo(url, cfg.cache)
+	locationInfo, err := poke_api.GetLocationInfo(url, cfg)
 	if err != nil {
 		return err
 	}
@@ -123,33 +121,6 @@ func commandExplore(cfg *config, args ...string) error {
 	}
 	return nil
 }
-func getCommands() map[string]cliCommand {
-	return map[string]cliCommand {
-	"exit": {
-		name: 		 "exit",
-		description: "Exit the Pokedex",
-		callback: 	 commandExit,
-	},
-	"help": {
-		name:		 "help",
-		description: "Displays a help message",
-		callback:	 commandHelp,
-
-	},
-	"map": {
-		name:		 "map",
-		description: "Displays current or next 20 locations",
-		callback:	 commandMapf,
-	},
-	"mapb": {
-		name:		 "mapb",
-		description: "Displays current or previous 20 locations",
-		callback:	 commandMapb,
-	},
-	"explore": {
-		name:		 "explore",
-		description: "Lists Pokemon in specified Area",
-		callback:	 commandExplore,
-	},
-	}
+func commandCatch(cfg *config.Config, args ...string) error {
+	return nil
 }

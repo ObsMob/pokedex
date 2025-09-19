@@ -8,8 +8,10 @@ import (
 	"os"
 	"time"
 	"strconv"
+
 	"github.com/ObsMob/pokedex/internal/poke_api"
 	"github.com/ObsMob/pokedex/internal/poke_cache"
+	"github.com/ObsMob/pokedex/internal/config"	
 )
 
 func cleanInput(input string) []string {
@@ -31,17 +33,17 @@ func cleanInput(input string) []string {
 	split := strings.Fields(trimmed)
 	return split
 }
-func parseLocationInput(locationsList poke_api.LocationAreasList, input string) (string, error) {
+func parseLocationInput(locationList []poke_api.LocationResult, input string) (string, error) {
     
-	for _, loc := range locationsList.Results {
+	for _, loc := range locationList {
         if loc.Name == input {
             return loc.URL, nil
         }
     }
 
     if index, err := strconv.Atoi(input); err == nil {
-		if 1 <= index && index <= len(locationsList.Results) {
-			return locationsList.Results[index-1].URL, nil
+		if 1 <= index && index <= len(locationList) {
+			return locationList[index-1].URL, nil
 		}
 	}
 
@@ -49,10 +51,8 @@ func parseLocationInput(locationsList poke_api.LocationAreasList, input string) 
 }
 func main() {
 	scanner := bufio.NewScanner(os.Stdin)
-	startURL := poke_api.BaseURL + poke_api.LocationListURL
-	cfg := config {
-		currentURL: &startURL,
-		cache: poke_cache.NewCache(10 * time.Second),
+	cfg := config.Config {
+		Cache: poke_cache.NewCache(10 * time.Second),
 	}
 	fmt.Println()
 	
