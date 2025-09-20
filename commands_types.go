@@ -32,7 +32,7 @@ func getCommands() map[string]cliCommand {
 	},
 	"explore": {
 		name:		 "explore",
-		description: "Lists Pokemon in specified Area",
+		description: "Lists Pokemon in specified area",
 		callback:	 commandExplore,
 	},
 	"catch": {
@@ -42,8 +42,13 @@ func getCommands() map[string]cliCommand {
 	},
 	"inspect": {
 		name:		 "inspect",
-		description: "Displays Pokemon Info if caught",
+		description: "Displays Pokemon info if caught",
 		callback:	 commandInspect,
+	},
+	"pokedex": {
+		name:		 "pokedex",
+		description: "Displays names of caught Pokemon",
+		callback:	 commandPokedex,
 	},
 	}
 }

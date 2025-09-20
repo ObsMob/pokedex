@@ -190,3 +190,17 @@ func commandInspect(cfg *config.Config, args ...string) error {
 	return nil
 
 }
+func commandPokedex(cfg *config.Config, args ...string) error {
+	cfg.LastCommand = "pokedex"
+
+	fmt.Println("Caught Pokemon:")
+	fmt.Println()
+	if len(cfg.Pokedex) == 0 {
+		fmt.Println("-----None!-----")
+	} else {
+		for pokeName, _ := range cfg.Pokedex {
+			fmt.Printf("  - %s\n", pokeName)
+		}
+	}
+	return nil
+}
