@@ -5,6 +5,7 @@ import (
 	"os"
 	"sort"
 	"math/rand"
+	"strings"
 
 	"github.com/ObsMob/pokedex/internal/poke_api"
 	"github.com/ObsMob/pokedex/internal/config"	
@@ -125,37 +126,67 @@ func commandExplore(cfg *config.Config, args ...string) error {
 func commandCatch(cfg *config.Config, args ...string) error {
 	cfg.LastCommand = "catch"
 
-	var pokemon string
+	var pokeName string
 	for _, arg := range args {
-		pokemon = pokemon + arg
+		pokeName = pokeName + arg
 	}
 	if len(args) > 1 {
-		return fmt.Errorf("Invalid Pokemon: %s", pokemon)
+		return fmt.Errorf("Invalid Pokemon: %s", pokeName)
 	}
 
-	p, err := poke_api.GetPokemonInfo(pokemon, cfg)
+	if _, ok := cfg.Pokedex[pokeName]; ok {
+		fmt.Printf("%s already caught!", pokeName)
+		fmt.Println()
+		return nil
+	}
+
+	pokemonInfo, err := poke_api.GetPokemonInfo(pokeName, cfg)
 	if err != nil {
 		return err
 	}
 
-	fmt.Printf("Throwing a Pokeball at %s...\n", p.Name)
-	fmt.Println("----------------------------------------")
-	miss := missRateCalc(p.BaseExperience)
+	fmt.Printf("Throwing a Pokeball at %s...\n", pokemonInfo.Name)
+	fmt.Println(strings.Repeat("-", 26+len(pokemonInfo.Name)))
+	miss := missRateCalc(pokemonInfo.BaseExperience)
 
 	if rand.Float64() > miss {
-		fmt.Printf("%s was caught!\n", p.Name)
+		fmt.Printf("%s was caught!\n", pokemonInfo.Name)
 		fmt.Println()
 		
-		err := addPokemon(cfg, p)
+		err := addPokemon(cfg, pokemonInfo)
 		if err != nil {
 			return err
 		}
 		return nil
 
 	} else {
-		fmt.Printf("%s has escaped!", p.Name)
+		fmt.Printf("%s has escaped!", pokemonInfo.Name)
 		fmt.Println()
 
 		return nil
 	}
+}
+func commandInspect(cfg *config.Config, args ...string) error {
+	cfg.LastCommand = "inspect"
+
+	var pokeName string
+	for _, arg := range args {
+		pokeName = pokeName + arg
+	}
+	if len(args) > 1 {
+		return fmt.Errorf("Invalid Pokemon: %s", pokeName)
+	}
+
+	if _, err := poke_api.GetPokemonInfo(pokeName, cfg); err != nil  {
+		return err
+	}
+
+	pokemon, ok := cfg.Pokedex[pokeName]
+	if !ok {
+		return fmt.Errorf("%s has not been caught yet!", pokeName)
+	}
+
+	printPokeInfo(pokemon)
+	return nil
+
 }

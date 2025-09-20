@@ -58,14 +58,30 @@ func missRateCalc(baseXP int) float64 {
 	c := 0.0176024
 	return a*x*x+b*x+c
 }
-func addPokemon(cfg *config.Config, p poke_api.PokemonInfo) error {
-	cfg.Pokedex[p.Name] = config.Pokemon{Name: p.Name}
+func addPokemon(cfg *config.Config, pokemonInfo config.PokemonInfo) error {
+	cfg.Pokedex[pokemonInfo.Name] = pokemonInfo
 	return nil
 }
 func newConfig() config.Config {
 	return config.Config {
 		Cache: poke_cache.NewCache(10 * time.Second),
-		Pokedex: make(map[string]config.Pokemon),
+		Pokedex: make(map[string]config.PokemonInfo),
+	}
+}
+func printPokeInfo(p config.PokemonInfo) {
+	fmt.Printf("Name: %s\n", p.Name)
+	fmt.Printf("Exp: %d\n", p.BaseExperience)
+	fmt.Printf("Height: %d\n", p.Height)
+	fmt.Printf("Weight: %d\n", p.Weight)
+
+	fmt.Println("Stats:")
+	for _, s := range p.Stats {
+		fmt.Printf("  -%s: %d\n", s.Stat.Name, s.BaseStat)
+	}
+
+	fmt.Println("Types:")
+	for _, t := range p.Types {
+		fmt.Printf("  - %s\n", t.Type.Name)
 	}
 }
 func main() {

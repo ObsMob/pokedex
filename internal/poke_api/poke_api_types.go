@@ -39,6 +39,7 @@ type PokemonInfo struct {
 		Slot     	int  	`json:"slot"`
 	} 						`json:"abilities"`
 	BaseExperience 	int 	`json:"base_experience"`
+	Height          int     `json:"height"`
 	Name          	string 	`json:"name"`
 	Stats []struct {
 		BaseStat 	int 	`json:"base_stat"`

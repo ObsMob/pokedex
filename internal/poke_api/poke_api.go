@@ -74,34 +74,34 @@ func GetLocationAreas(pageURL *string, cfg *config.Config) (locationAreasList, e
 	cfg.Cache.Add(url, bytes)
     return data, nil
 }
-func GetPokemonInfo(pokeName string, cfg *config.Config) (PokemonInfo, error) {
+func GetPokemonInfo(pokeName string, cfg *config.Config) (config.PokemonInfo, error) {
 	pageURL := baseURL + pokemonURL + pokeName
-	var data PokemonInfo
+	var data config.PokemonInfo
 
 	if bytes, ok := cfg.Cache.Get(pageURL); ok {
 		if err := json.Unmarshal(bytes, &data); err != nil {
-			return PokemonInfo{}, fmt.Errorf("Cache Decode failed: %w", err)
+			return config.PokemonInfo{}, fmt.Errorf("Cache Decode failed: %w", err)
 		}
 		return data, nil
 	}
 
 	res, err := http.Get(pageURL)
 	if err != nil {
-		return PokemonInfo{}, fmt.Errorf("GET failed: %w", err)
+		return config.PokemonInfo{}, fmt.Errorf("GET failed: %w", err)
 	}
 	defer res.Body.Close()
 
 	if res.StatusCode == http.StatusNotFound {
-		return PokemonInfo{}, fmt.Errorf("Invalid Pokemon name: %s", pokeName)
+		return config.PokemonInfo{}, fmt.Errorf("Invalid Pokemon: %s", pokeName)
 	}
 
 	bytes, err := io.ReadAll(res.Body)
 	if err != nil {
-		return PokemonInfo{}, fmt.Errorf("Read failed: %w", err)
+		return config.PokemonInfo{}, fmt.Errorf("Read failed: %w", err)
 	}
 
 	if err := json.Unmarshal(bytes, &data); err != nil {
-		return PokemonInfo{}, fmt.Errorf("Decode failed: %w", err)
+		return config.PokemonInfo{}, fmt.Errorf("Decode failed: %w", err)
 	}
 
 	cfg.Cache.Add(pageURL, bytes)
